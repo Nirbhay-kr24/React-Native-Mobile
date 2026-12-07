@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ProductCard } from '@/components/ProductCard';
 import { CATEGORIES } from '@/data/categories';
+import { PRODUCTS, type Product } from '@/data/products';
 
 export default function CategoryDetailScreen() {
   const router = useRouter();
@@ -11,6 +13,14 @@ export default function CategoryDetailScreen() {
   const [imageFailed, setImageFailed] = useState(false);
 
   const category = CATEGORIES.find((item) => item.id === id);
+  const categoryProducts = PRODUCTS.filter((product) => product.categoryId === id);
+
+  function handleAddProduct(product: Product) {
+    Alert.alert(
+      'Cart Coming Soon',
+      `${product.name} (₹${product.price}) — cart functionality is coming soon.`
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
@@ -32,7 +42,11 @@ export default function CategoryDetailScreen() {
           </Pressable>
         </View>
       ) : (
-        <View style={styles.content}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.heroCard}>
             {imageFailed ? (
               <View style={styles.imageFallback}>
@@ -50,16 +64,23 @@ export default function CategoryDetailScreen() {
             <View style={styles.heroBody}>
               <Text style={styles.eyebrow}>CAMPUS AISLE</Text>
               <Text style={styles.categoryTitle}>{category.name}</Text>
+              <Text style={styles.productCount}>
+                {categoryProducts.length}{' '}
+                {categoryProducts.length === 1 ? 'item available' : 'items available'}
+              </Text>
             </View>
           </View>
 
-          <View style={styles.placeholderCard}>
-            <Text style={styles.placeholderTitle}>Products coming next</Text>
-            <Text style={styles.placeholderDescription}>
-              Campus inventory for {category.name} will be listed here in Assignment 4.
-            </Text>
+          <View style={styles.productsSection}>
+            {categoryProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAdd={handleAddProduct}
+              />
+            ))}
           </View>
-        </View>
+        </ScrollView>
       )}
     </SafeAreaView>
   );
@@ -70,9 +91,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8FAFC',
   },
-  content: {
+  scrollView: {
     flex: 1,
+  },
+  scrollContent: {
     padding: 16,
+    paddingBottom: 32,
     gap: 16,
   },
   heroCard: {
@@ -84,12 +108,12 @@ const styles = StyleSheet.create({
   },
   heroImage: {
     width: '100%',
-    height: 180,
+    height: 160,
     backgroundColor: '#E2E8F0',
   },
   imageFallback: {
     width: '100%',
-    height: 180,
+    height: 160,
     backgroundColor: '#DBEAFE',
     alignItems: 'center',
     justifyContent: 'center',
@@ -114,23 +138,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#0F172A',
   },
-  placeholderCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  placeholderTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 6,
-  },
-  placeholderDescription: {
-    fontSize: 14,
-    lineHeight: 20,
+  productCount: {
+    fontSize: 13,
     color: '#475569',
+    marginTop: 4,
+  },
+  productsSection: {
+    gap: 2,
   },
   emptyState: {
     flex: 1,
