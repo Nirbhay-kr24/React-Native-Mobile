@@ -14,6 +14,25 @@ The project is developed progressively through five assignments, starting with a
 
 ---
 
+## 🗄️ Assignment 6 — Relational Database Schema (`database/schema.sql`)
+
+The mobile app continues to use its Assignment 5 local arrays at this milestone while the PostgreSQL schema is prepared in [database/schema.sql](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/database/schema.sql).
+
+### One-to-Many Relationship (`category` 1 ── * `products`)
+
+- **`public.category`**: Stores campus aisles with a generated numeric identity `id` (`bigint generated always as identity primary key`), unique non-null `name`, non-null `image` URL, and `created_at` default (`now()`).
+- **`public.products`**: Stores campus items with a generated numeric identity `id`, non-null `name`, `image`, `quantity`, nonnegative `price` (`numeric(10, 2) check (price >= 0)`), `stock` (`integer default 0 check (stock >= 0)`), `is_available` (`boolean default true`), `created_at` default (`now()`), and a required foreign key `category_id` referencing `public.category(id) on delete restrict`.
+- **Referential Integrity**: One category can have many products, while every product must belong to an existing category. `ON DELETE RESTRICT` prevents deleting a category that still has linked products, and `CHECK (price >= 0)` rejects negative prices.
+- **Row Level Security (RLS)**: Enabled on both `public.category` and `public.products` with no broad write policies.
+
+### Applying the Schema in Supabase
+
+1. Open your own Supabase project → **SQL Editor**.
+2. Paste and run [database/schema.sql](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/database/schema.sql) once.
+3. Verify in **Table Editor** that `category` and `products` exist with RLS enabled, and enable explicit Data API exposure for `category` and `products` in **Project Settings → Data API**.
+
+---
+
 ## ✨ Features
 
 ### Assignment 1 – Static Home Screen
