@@ -50,6 +50,32 @@ The mobile app continues to use its Assignment 5 local arrays at this milestone 
 
 ---
 
+## 🔐 Assignment 8 — Data API Security & Postman Verification (`database/permissions.sql`)
+
+### Security Layers Distinguished
+
+1. **Data API / Table Exposure**: Controls which schemas and tables (`public.category`, `public.products`) are reachable through Supabase PostgREST HTTP endpoints.
+2. **Operation Privileges (SQL Grants)**: `GRANT SELECT` and `REVOKE INSERT, UPDATE, DELETE, TRUNCATE` on `category` and `products` for `anon` and `authenticated` ensure client roles can only read, never write.
+3. **Row-Level Security (RLS) Policies**: Filters which rows a permitted role can see. `category` allows `SELECT` for all rows (`using (true)`), while `products` restricts `SELECT` to available items (`using (is_available = true)`).
+
+### Client Key Safety
+
+- The **publishable (`anon`) key** is safe to send in Postman `apikey` headers and bundle in Expo clients because database grants and RLS enforce read-only access.
+- The **database password** and **secret / `service_role` key** bypass RLS and have full privileges; they must never be committed or placed in client code.
+
+### Redacted Postman Verification Checklist
+
+Set header `apikey: <YOUR_PUBLISHABLE_KEY>` on all requests against `<YOUR_PROJECT_URL>`:
+
+- **GET all categories**: `GET <YOUR_PROJECT_URL>/rest/v1/category?select=id,name,image&order=id.asc` → `200 OK` with category JSON rows.
+- **GET all available products**: `GET <YOUR_PROJECT_URL>/rest/v1/products?select=id,name,category_id,quantity,price,is_available&order=id.asc` → `200 OK` with available products.
+- **GET products by category ID**: `GET <YOUR_PROJECT_URL>/rest/v1/products?category_id=eq.<CATEGORY_ID>&select=id,name,price,quantity` → `200 OK` with matching items only.
+- **GET products filtered/sorted by price**: `GET <YOUR_PROJECT_URL>/rest/v1/products?price=lt.100&order=price.asc&select=id,name,price` → `200 OK` sorted ascending.
+- **Denied write test (guest key)**: `PATCH <YOUR_PROJECT_URL>/rest/v1/products?id=eq.<PRODUCT_ID>` with `{"price": 1}` → `401` / `403` (`permission denied for table products`); subsequent `GET` confirms price is unchanged.
+- **Availability policy check**: Temporarily set `is_available = false` for one product in SQL Editor, confirm it disappears from `GET /rest/v1/products`, then restore `is_available = true`.
+
+---
+
 ## ✨ Features
 
 ### Assignment 1 – Static Home Screen
