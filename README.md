@@ -33,6 +33,23 @@ The mobile app continues to use its Assignment 5 local arrays at this milestone 
 
 ---
 
+## 🌱 Assignment 7 — Seed Data & SQL Exercises (`database/seed.sql`, `database/queries.sql`)
+
+- **Seed Script** ([database/seed.sql](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/database/seed.sql)):
+  - Seeds **6 original campus categories** (`Stationery & Notes`, `Study Snacks`, `Study Gear`, `Bottles & Mugs`, `Dorm & Room`, `Tech & Cables`) using `ON CONFLICT (name) DO NOTHING` so manual Table Editor insertions are never duplicated.
+  - Seeds **16 distinct campus products** with numeric prices, pack-size quantities, and HTTPS image URLs, resolving `category_id` dynamically by category name (`JOIN public.category`) rather than assuming sequential IDs.
+  - Includes **odd-count categories** (3 items each in `Stationery & Notes`, `Study Snacks`, `Study Gear`, and `Bottles & Mugs`) for later 2-column grid testing, plus items below ₹100 (`₹65`, `₹75`, `₹95`).
+- **SQL Query Exercises** ([database/queries.sql](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/database/queries.sql)):
+  1. List all categories and all products.
+  2. Filter products by a selected category.
+  3. Case-insensitive partial name search using `ILIKE`.
+  4. Filter products priced below ₹100 sorted by ascending `price`.
+  5. `INNER JOIN` products with category names.
+  6. `LEFT JOIN` + `GROUP BY` product counts per category (including empty categories).
+  7. Targeted `UPDATE` of one product's `image` URL with `WHERE` + verification `SELECT`.
+
+---
+
 ## ✨ Features
 
 ### Assignment 1 – Static Home Screen
