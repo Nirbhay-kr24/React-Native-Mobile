@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,14 +14,15 @@ import { CategoryCard } from '@/components/CategoryCard';
 import { CATEGORIES, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
 
   function handleCategoryPress(category: Category) {
-    Alert.alert(
-      category.name,
-      `Selected "${category.name}". Category browsing is coming in the next milestone.`
-    );
+    router.push({
+      pathname: '/category/[id]',
+      params: { id: category.id },
+    });
   }
 
   return (
@@ -85,7 +86,7 @@ export default function HomeScreen() {
         <View style={styles.categorySection}>
           <Text style={styles.sectionTitle}>Shop by Category</Text>
           <Text style={styles.sectionIntro}>
-            Tap any campus aisle below to preview what is stocked for this semester.
+            Tap any campus aisle below to browse items stocked for this semester.
           </Text>
           <View style={styles.categoryGrid}>
             {CATEGORIES.map((category) => (
