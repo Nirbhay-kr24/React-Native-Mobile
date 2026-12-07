@@ -1,50 +1,117 @@
-# CampusStore Mobile
+# CampusStore
 
-A progressive Expo / React Native mobile application for browsing campus essentials (stationery, study snacks, study gear, bottles & mugs, dorm & room essentials, and tech accessories). Built across 5 progressive milestones (`assignment-1` through `assignment-5`) using Class 1 and Class 2 React Native and Expo Router fundamentals.
+**A Campus Essentials Browsing App built with React Native and Expo**
 
-## Navigation Flow
+CampusStore is a mobile application designed to help students browse everyday campus essentials such as stationery, snacks, study materials, water bottles, and room accessories.
+
+The project is developed progressively through five assignments, starting with a static home screen and extending into a complete category-based product browsing experience.
+
+> **Project Type:** React Native Mobile Application  
+> **Framework:** React Native + Expo  
+> **Language:** TypeScript  
+> **Navigation:** Expo Router  
+> **Repository:** `campusstore-mobile`
+
+---
+
+## ✨ Features
+
+### Assignment 1 – Static Home Screen
+- CampusStore branding and welcome header.
+- Campus location and tagline.
+- Search input area.
+- Scrollable home screen.
+- Responsive layouts using Flexbox and StyleSheet.
+
+### Assignment 2 – Interactive Home
+- Controlled search input using `useState`.
+- Clear search functionality.
+- Conditional search preview.
+- Data-driven category grid.
+- Reusable `CategoryCard` component.
+- Category selection using Pressable and Alert.
+
+### Assignment 3 – Category Navigation
+- Expo Router navigation.
+- Root Stack and bottom Tab navigation.
+- Dynamic category routes using `[id].tsx`.
+- Category lookup using `find()`.
+- Invalid category handling.
+- Navigation between Home and category screens.
+
+### Assignment 4 – Product Browsing
+- Typed product data using TypeScript.
+- Multiple products across campus categories.
+- Category-based product filtering using `filter()`.
+- Reusable `ProductCard` component.
+- Product images, names, quantities, and prices.
+- Product-specific ADD alerts.
+
+### Assignment 5 – Final Browsing Experience
+- Two-column product grid using `FlatList`.
+- Reusable product rendering through `renderItem`.
+- Stable list keys using `keyExtractor`.
+- Category title and product count.
+- Empty category handling.
+- Separate invalid category screen.
+- Improved spacing and responsive layouts.
+
+---
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| React Native | Mobile application development |
+| Expo | Development and testing |
+| TypeScript | Type safety |
+| Expo Router | Navigation and routing |
+| StyleSheet | Component styling |
+| React Hooks (`useState`) | Local UI state |
+| FlatList | Efficient product listing |
+| Flexbox | Responsive layouts |
+
+---
+
+## 📁 Project Structure
 
 ```text
-Root Stack (src/app/_layout.tsx)
-├── (tabs) (src/app/(tabs)/_layout.tsx) [headerShown: false]
-│   ├── Home (src/app/(tabs)/index.tsx)
-│   │   ├── Controlled search bar + "Searching for: ..." preview
-│   │   └── 2-column Category Grid (CategoryCard)
-│   │       └── Tap category -> router.push({ pathname: '/category/[id]', params: { id } })
-│   └── Explore (src/app/(tabs)/explore.tsx)
-└── category/[id] (src/app/category/[id].tsx)
-    ├── Invalid ID -> "Category not found" screen + Back to Home
-    └── Valid ID -> 2-column FlatList of ProductCards
-        ├── ListHeaderComponent -> Category hero banner & item count
-        ├── ListEmptyComponent -> "No products in <Category> yet"
-        └── ADD Pressable -> Product-specific "Cart Coming Soon" Alert
+campusstore-mobile/
+│
+├── src/
+│   ├── app/
+│   │   ├── _layout.tsx
+│   │   ├── (tabs)/
+│   │   │   ├── _layout.tsx
+│   │   │   ├── index.tsx
+│   │   │   └── explore.tsx
+│   │   │
+│   │   └── category/
+│   │       └── [id].tsx
+│   │
+│   ├── components/
+│   │   ├── CategoryCard.tsx
+│   │   └── ProductCard.tsx
+│   │
+│   └── data/
+│       ├── categories.ts
+│       └── products.ts
+│
+├── assets/
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-## Folder Tree
+*The folder structure may evolve as the assignments progress.*
 
-```text
-src/
-  app/
-    _layout.tsx
-    (tabs)/
-      _layout.tsx
-      index.tsx
-      explore.tsx
-    category/
-      [id].tsx
-  components/
-    CategoryCard.tsx
-    ProductCard.tsx
-  data/
-    categories.ts
-    products.ts
-```
+---
 
-## TypeScript Models
+## 📊 Data Models
 
-### `Category` ([src/data/categories.ts](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/src/data/categories.ts))
+### Category
 
-```ts
+```typescript
 export type Category = {
   id: string;
   name: string;
@@ -52,9 +119,9 @@ export type Category = {
 };
 ```
 
-### `Product` ([src/data/products.ts](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/src/data/products.ts))
+### Product
 
-```ts
+```typescript
 export type Product = {
   id: string;
   categoryId: string;
@@ -65,37 +132,117 @@ export type Product = {
 };
 ```
 
-## Test Scenarios
+Products are connected to categories through `categoryId`, allowing the application to display only the products belonging to the selected category.
 
-1. **Home Shell & Safe Area (A1)**: Launch app on phone/emulator; verify header (`CampusStore`, `"Ready for your next class"`, `North Quad` badge), search `TextInput`, semester banner, and `Shop by Category` section render cleanly within safe areas.
-2. **Controlled Search & Clear (A2)**: Type `"notebook"` in search; verify `"Searching for: notebook"` preview and **Clear** button appear. Tap **Clear**; verify input resets and preview disappears. Categories remain unfiltered.
-3. **Tab & Stack Navigation (A3)**: Switch between **Home** and **Explore** tabs. Tap any category on Home; verify `category/[id]` opens on the root `Stack` with the matching header title and Back navigation returns to Home.
-4. **Product Filtering & ADD Alert (A4)**: Open each of the 6 categories; verify only products with matching `categoryId` appear (2 products per category, 12 total). Tap **ADD** on a product; verify the `Alert` displays that product's exact name and `₹` price.
-5. **Two-Column FlatList & Distinct Empty/Invalid States (A5)**:
-   - Verify products render in a 2-column `FlatList` grid with `ListHeaderComponent` showing category title and item count.
-   - Navigate to an unknown route (e.g. `/category/999`); verify the `"Category not found"` view renders without crashing.
-   - For a valid category with 0 matching products, `ListEmptyComponent` renders `"No products in <Category> yet"` (distinct from `"Category not found"`).
+---
 
-## Screenshots
+## 🚀 Getting Started
 
-Capture screenshots from your Android emulator, iOS simulator, or Expo Go device into `docs/screenshots/` for final submission:
+### Prerequisites
 
-- `docs/screenshots/01-home.png` — CampusStore Home with search preview and category grid
-- `docs/screenshots/02-category-grid.png` — Two-column `FlatList` product catalog
-- `docs/screenshots/03-add-alert.png` — Product-specific `ADD` placeholder alert
-- `docs/screenshots/04-invalid-category.png` — `"Category not found"` fallback screen
+- Node.js and npm
+- Expo-compatible development environment
+- Android phone with Expo Go OR Android Emulator
 
-## Getting Started
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/campusstore-mobile.git
+```
+
+### 2. Navigate to the project
+
+```bash
+cd campusstore-mobile
+```
+
+### 3. Install dependencies
 
 ```bash
 npm install
+```
+
+### 4. Start the development server
+
+```bash
 npx expo start
 ```
 
-## Verification
+### 5. Preview the application
+
+**Option 1 – Physical Android device**
+
+- Install Expo Go.
+- Connect your phone and laptop to the same Wi-Fi network.
+- Scan the QR code displayed in the terminal.
+
+**Option 2 – Android Emulator**
+
+- Start an Android Emulator.
+- Press `a` in the Expo terminal.
+
+**Option 3 – Web preview (if web dependencies are configured)**
 
 ```bash
-npx eslint 'src/app/_layout.tsx' 'src/app/(tabs)/_layout.tsx' 'src/app/(tabs)/index.tsx' 'src/app/category/[id].tsx' 'src/components/CategoryCard.tsx' 'src/components/ProductCard.tsx' 'src/data/categories.ts' 'src/data/products.ts'
-npx tsc --noEmit
-npx expo export --platform web
+npx expo start --web
 ```
+
+---
+
+## 🧪 Testing Scenarios
+
+| Test | Expected Result |
+|---|---|
+| Open application | Home screen loads |
+| Enter search text | Search preview appears |
+| Clear search | Search preview disappears |
+| Tap a category | Correct category screen opens |
+| Open invalid category ID | Category not found message |
+| Browse a category | Only related products appear |
+| Tap ADD | Product-specific placeholder alert |
+| Open empty category | Empty catalog message |
+| Navigate back | Returns to previous screen |
+| Switch tabs | Tab navigation works |
+
+---
+
+## 📸 Screenshots
+
+Add screenshots of your actual running application below.
+
+| Home Screen | Category Grid |
+|---|---|
+| `![Home](screenshots/home.png)` | `![Categories](screenshots/categories.png)` |
+
+| Category Details | Product Catalog |
+|---|---|
+| `![Category](screenshots/category.png)` | `![Products](screenshots/products.png)` |
+
+---
+
+## 📚 Learning Outcomes
+
+Through this project, I practiced:
+
+- Building mobile interfaces using React Native core components.
+- Managing component state using `useState`.
+- Creating reusable components with typed props.
+- Working with arrays using `map()`, `find()`, and `filter()`.
+- Implementing dynamic navigation using Expo Router.
+- Rendering structured data using FlatList.
+- Handling empty and invalid states.
+- Organizing a TypeScript-based React Native project.
+
+---
+
+## ⚠️ Project Scope
+
+CampusStore is a product-browsing demonstration project.
+
+- Uses local mock data.
+- Does not include a backend or database.
+- Does not implement authentication or payments.
+- ADD buttons display placeholder alerts only.
+- No actual shopping cart or checkout functionality.
+
+---
