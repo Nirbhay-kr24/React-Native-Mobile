@@ -86,6 +86,50 @@ Set header `apikey: <YOUR_PUBLISHABLE_KEY>` on all requests against `<YOUR_PROJE
 
 ---
 
+## 🚀 Assignment 10 — Complete Live Product Catalogue (`src/types/product.ts`, `src/app/category/[id].tsx`)
+
+- **Final Architecture**: All categories and products are fetched live from Supabase; `src/data/` local mock arrays have been completely removed.
+- **Product Type** ([src/types/product.ts](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/src/types/product.ts)): Uses `category_id` (`string`), `id` (`string`), `name`, `image`, `quantity`, and numeric `price`.
+- **Server-Filtered Category Screen** ([src/app/category/[id].tsx](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/src/app/category/[id].tsx)):
+  - Runs `Promise.all` for category details (`maybeSingle()`) and products filtered by `eq('category_id', Number(id))`.
+  - Refetches when the route `id` changes, resets stale state, and guards against out-of-order async responses with `isMounted`.
+  - Distinguishes **loading**, **request error**, **category not found** (unknown ID), and **valid empty category** (`ListEmptyComponent`).
+  - Preserves the two-column `FlatList` grid with a layout-only empty spacer cell for odd product counts (header item count always reflects real products only).
+  - Keeps **ADD** as a product-specific `"Cart Coming Soon"` `Alert`.
+- **Known Image / Network Limitations**: Remote HTTPS image URLs (Unsplash) require device network access; if an image fails to load offline or is blocked by a host, `CategoryCard` and `ProductCard` display an accessible initial-letter fallback box without crashing.
+
+### Final Folder Tree
+
+```text
+database/
+  schema.sql
+  seed.sql
+  queries.sql
+  permissions.sql
+utils/
+  supabase.ts
+src/
+  app/
+    _layout.tsx
+    (tabs)/
+      _layout.tsx
+      index.tsx
+      explore.tsx
+    category/
+      [id].tsx
+  components/
+    CategoryCard.tsx
+    ProductCard.tsx
+  types/
+    category.ts
+    product.ts
+.env.example
+.gitignore
+README.md
+```
+
+---
+
 ## ✨ Features
 
 ### Assignment 1 – Static Home Screen
