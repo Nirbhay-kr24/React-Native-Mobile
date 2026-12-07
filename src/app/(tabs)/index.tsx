@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,12 +12,65 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CategoryCard } from '@/components/CategoryCard';
-import { CATEGORIES, type Category } from '@/data/categories';
+import type { Category } from '@/types/category';
+import { supabase, supabaseConfigError } from '../../../utils/supabase';
 
 export default function HomeScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const trimmedQuery = searchQuery.trim();
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadCategories() {
+      if (!supabase) {
+        if (isMounted) {
+          setError(supabaseConfigError ?? 'Supabase client is not configured.');
+          setLoading(false);
+        }
+        return;
+      }
+
+      setLoading(true);
+      setError(null);
+
+      const { data, error: fetchError } = await supabase
+        .from('category')
+        .select('id, name, image')
+        .order('id', { ascending: true });
+
+      if (!isMounted) {
+        return;
+      }
+
+      if (fetchError) {
+        setError(fetchError.message);
+        setCategories([]);
+        setLoading(false);
+        return;
+      }
+
+      const normalized: Category[] = (data ?? []).map((row) => ({
+        id: String(row.id),
+        name: String(row.name),
+        image: String(row.image),
+      }));
+
+      setCategories(normalized);
+      setLoading(false);
+    }
+
+    loadCategories();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   function handleCategoryPress(category: Category) {
     router.push({
@@ -88,15 +142,35 @@ export default function HomeScreen() {
           <Text style={styles.sectionIntro}>
             Tap any campus aisle below to browse items stocked for this semester.
           </Text>
-          <View style={styles.categoryGrid}>
-            {CATEGORIES.map((category) => (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                onPress={handleCategoryPress}
-              />
-            ))}
-          </View>
+
+          {loading ? (
+            <View style={styles.stateBox}>
+              <ActivityIndicator size="small" color="#1E3A8A" />
+              <Text style={styles.stateText}>Loading campus categories...</Text>
+            </View>
+          ) : error ? (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorTitle}>Unable to load categories</Text>
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          ) : categories.length === 0 ? (
+            <View style={styles.stateBox}>
+              <Text style={styles.emptyTitle}>No categories available</Text>
+              <Text style={styles.stateText}>
+                The campus catalogue currently has zero categories.
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.categoryGrid}>
+              {categories.map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  category={category}
+                  onPress={handleCategoryPress}
+                />
+              ))}
+            </View>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -257,5 +331,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
+  },
+  stateBox: {
+    paddingVertical: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  stateText: {
+    fontSize: 14,
+    color: '#475569',
+    textAlign: 'center',
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#0F172A',
+  },
+  errorBox: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: 12,
+    padding: 14,
+  },
+  errorTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#991B1B',
+    marginBottom: 4,
+  },
+  errorText: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: '#7F1D1D',
   },
 });

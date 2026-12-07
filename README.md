@@ -76,6 +76,16 @@ Set header `apikey: <YOUR_PUBLISHABLE_KEY>` on all requests against `<YOUR_PROJE
 
 ---
 
+## 🔌 Assignment 9 — Expo SDK Integration & Live Categories (`utils/supabase.ts`, `src/types/category.ts`)
+
+- **Supabase Client** ([utils/supabase.ts](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/utils/supabase.ts)): Uses `@supabase/supabase-js` with `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (publishable key only). Missing configuration sets `supabaseConfigError` so the UI displays a readable message instead of crashing.
+- **Environment Setup**: Copy [.env.example](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/.env.example) to `.env` and fill in your Supabase project URL and publishable key (`.env` is gitignored).
+- **Normalized Type** ([src/types/category.ts](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/src/types/category.ts)): `Category` (`id: string`, `name: string`, `image: string`). Numeric DB IDs are normalized via `String(row.id)`.
+- **Live HomeScreen** ([src/app/(tabs)/index.tsx](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/src/app/(tabs)/index.tsx)): Fetches `id, name, image` from `category` in `useEffect` with cleanup (`isMounted`), displaying distinct loading, error, and empty states while preserving search preview, clear button, tabs, and category navigation.
+- **Intermediate Checkpoint Limitation**: `CategoryScreen` ([src/app/category/[id].tsx](file:///c:/Users/nirbh/Downloads/React-Native-Mobile/src/app/category/[id].tsx)) temporarily retains A5 local product data aligned to seeded DB IDs (`'1'`–`'6'`) until Assignment 10 migrates it to live Supabase queries.
+
+---
+
 ## ✨ Features
 
 ### Assignment 1 – Static Home Screen
